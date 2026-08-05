@@ -1,0 +1,426 @@
+<app-header [showSearch]="true"></app-header>
+
+<main class="max-w-7xl mx-auto px-8 pt-10 pb-20">
+
+  <header class="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-6 mb-8">
+    <div>
+      <h1 class="text-3xl font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-3">
+        <svg class="w-8 h-8 text-emerald-600 dark:text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+        </svg>
+        Productos
+      </h1>
+      <p class="text-slate-500 dark:text-zinc-500 font-medium mt-1">
+        Administra tus platillos, recetas y extras de modificación.
+      </p>
+    </div>
+
+    @if (activeTab === 'products') {
+      <button (click)="openCreateModal()" class="flex items-center gap-2.5 px-6 py-3.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-black text-sm transition-all shadow-lg shadow-emerald-500/25 hover:-translate-y-0.5 active:scale-95">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" /></svg>
+        Agregar Producto
+      </button>
+    } @else {
+      <button (click)="openCreateModifierModal()" class="flex items-center gap-2.5 px-6 py-3.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-black text-sm transition-all shadow-lg shadow-blue-500/25 hover:-translate-y-0.5 active:scale-95">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" /></svg>
+        Nuevo Grupo de Extras
+      </button>
+    }
+  </header>
+
+  <div class="flex border-b-2 border-slate-200 dark:border-zinc-800 mb-8 gap-8">
+    <button (click)="activeTab = 'products'" [ngClass]="activeTab === 'products' ? 'border-emerald-600 text-emerald-600 dark:text-emerald-400 dark:border-emerald-400' : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-zinc-400 dark:hover:text-zinc-300'" class="pb-4 font-black text-lg transition-colors border-b-4 uppercase tracking-wide">
+      🍔 Platillos y Bebidas
+    </button>
+    <button (click)="activeTab = 'modifiers'" [ngClass]="activeTab === 'modifiers' ? 'border-blue-600 text-blue-600 dark:text-blue-400 dark:border-blue-400' : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-zinc-400 dark:hover:text-zinc-300'" class="pb-4 font-black text-lg transition-colors border-b-4 uppercase tracking-wide">
+      🥓 Modificadores y Extras
+    </button>
+  </div>
+
+  @if (activeTab === 'products') {
+    <div class="flex items-center gap-3 overflow-x-auto no-scrollbar pb-4 mb-6 animate-fade-in">
+      @for (category of categories; track category.id) {
+      <button (click)="filterByCategory(category.id)" [ngClass]="activeCategoryId === category.id ? 'bg-emerald-600 border-emerald-600 text-white shadow-md shadow-emerald-500/20' : 'bg-white dark:bg-zinc-900/50 border-slate-200 dark:border-zinc-800 text-slate-600 dark:text-zinc-400 hover:bg-slate-50 dark:hover:bg-zinc-800'" class="px-5 py-2.5 rounded-full text-sm font-bold border transition-all whitespace-nowrap">
+        {{ category.name }}
+      </button>
+      }
+    </div>
+
+    <div class="bg-white dark:bg-zinc-900/40 border border-slate-200 dark:border-zinc-800 rounded-[2rem] overflow-hidden shadow-sm animate-fade-in-up">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse min-w-[800px]">
+          <thead>
+            <tr class="bg-slate-50/50 dark:bg-zinc-900/50 border-b border-slate-200 dark:border-zinc-800 text-xs uppercase tracking-widest text-slate-500 dark:text-zinc-500 font-bold">
+              <th class="px-6 py-4">Producto</th>
+              <th class="px-6 py-4">Categoría</th>
+              <th class="px-6 py-4 text-center">Stock</th>
+              <th class="px-6 py-4 text-center">Estado</th>
+              <th class="px-6 py-4 text-right">Precio</th>
+              <th class="px-6 py-4 text-center">Acciones</th>
+            </tr>
+          </thead>
+          <tbody class="text-sm">
+            @for (product of paginatedProducts; track product.id) {
+            <tr [ngClass]="{ 'opacity-50 grayscale': !product.isActive }" class="border-b last:border-0 border-slate-100 dark:border-zinc-800/60 hover:bg-slate-50/80 dark:hover:bg-zinc-800/30 transition-all group">
+              <td class="px-6 py-4">
+                <div class="flex items-center gap-4">
+                  <img [src]="product.imageUrl || 'https://placehold.co/150x150/e2e8f0/64748b?text=Sin+Foto'"
+                       (error)="handleImageError($event)"
+                       alt="{{ product.name }}"
+                       class="w-12 h-12 rounded-xl object-cover bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 shadow-sm min-w-[48px]">
+
+                  <div class="flex flex-col">
+                    <span class="font-bold text-slate-900 dark:text-white">{{ product.name }}</span>
+                    <span class="text-xs text-slate-500 dark:text-zinc-400 line-clamp-1 max-w-[200px]">{{ product.description || "Sin descripción" }}</span>
+                  </div>
+                </div>
+              </td>
+              <td class="px-6 py-4">
+                <span class="bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-200 dark:border-zinc-700 whitespace-nowrap">
+                  🏷️ {{ getCategoryName(product.category) }}
+                </span>
+              </td>
+             <td class="px-6 py-4">
+                  <div class="flex flex-col items-center justify-center">
+                    <span class="font-black text-lg" [ngClass]="product.calculatedStock <= 5 ? 'text-red-500' : product.calculatedStock <= 15 ? 'text-amber-500' : 'text-slate-700 dark:text-slate-300'">
+                      {{ product.calculatedStock }}
+                    </span>
+                    @if (product.stock === 0 && product.calculatedStock > 0) {
+                      <span class="text-[9px] bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded mt-1 uppercase font-bold tracking-widest border border-emerald-200 dark:border-emerald-800">
+                        Por Receta
+                      </span>
+                    }
+                  </div>
+                </td>
+              <td class="px-6 py-4 text-center">
+                @if (product.isActive) {
+                <span class="px-2.5 py-1 text-[10px] uppercase tracking-widest font-bold bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 rounded-lg border border-emerald-200 dark:border-emerald-800/50">Activo</span>
+                } @else {
+                <span class="px-2.5 py-1 text-[10px] uppercase tracking-widest font-bold bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400 rounded-lg border border-slate-200 dark:border-zinc-700">Inactivo</span>
+                }
+              </td>
+              <td class="px-6 py-4 text-right">
+                <span class="font-black text-emerald-600 dark:text-emerald-400 text-lg">${{ product.price | number: "1.2-2" }}</span>
+              </td>
+              <td class="px-6 py-4">
+                <div class="flex items-center justify-center gap-2">
+                  <button (click)="openEditModal(product)" class="p-2 text-slate-400 hover:text-emerald-600 bg-slate-50 dark:bg-zinc-800/50 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 rounded-lg transition-all border border-slate-100 dark:border-zinc-800" title="Editar">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+                  </button>
+                  <button (click)="openRecipeModal(product)" class="p-2 text-slate-400 hover:text-emerald-600 bg-slate-50 dark:bg-zinc-800/50 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 rounded-lg transition-all border border-slate-100 dark:border-zinc-800" title="Agregar Receta">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" /></svg>
+                  </button>
+                  @if (product.isActive) {
+                  <button (click)="deleteProduct(product.id, product.name)" class="p-2 text-slate-400 hover:text-red-500 bg-slate-50 dark:bg-zinc-800/50 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-lg transition-all border border-slate-100 dark:border-zinc-800" title="Desactivar">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                  </button>
+                  } @else {
+                  <button (click)="toggleActiveStatus(product)" class="p-2 text-slate-400 hover:text-emerald-600 bg-slate-50 dark:bg-zinc-800/50 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 rounded-lg transition-all border border-slate-100 dark:border-zinc-800" title="Reactivar">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
+                  </button>
+                  }
+                </div>
+              </td>
+            </tr>
+            }
+            @if (filteredProducts.length === 0) {
+            <tr>
+              <td colspan="6" class="py-16 text-center text-slate-400 dark:text-zinc-600 font-medium">
+                No se encontraron productos en esta categoría.
+              </td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (totalPages > 1) {
+      <div class="p-4 border-t border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-900/50 flex justify-between items-center">
+        <span class="text-sm text-slate-500 font-medium">Página {{ currentPage }} de {{ totalPages }}</span>
+        <div class="flex gap-2">
+          <button (click)="prevPage()" [disabled]="currentPage === 1" class="px-4 py-2 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-lg text-sm font-bold text-slate-600 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed transition-all">Anterior</button>
+          <button (click)="nextPage()" [disabled]="currentPage === totalPages" class="px-4 py-2 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-lg text-sm font-bold text-slate-600 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed transition-all">Siguiente</button>
+        </div>
+      </div>
+      }
+    </div>
+  }
+
+  @else if (activeTab === 'modifiers') {
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 animate-fade-in-up">
+      @for (group of modifierGroups; track group.id) {
+        <div class="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl shadow-sm hover:shadow-xl transition-all flex flex-col overflow-hidden relative group">
+
+          <div class="absolute top-3 right-3 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+            <button (click)="openEditModifierModal(group)" class="bg-white dark:bg-zinc-800 p-2 rounded-lg shadow-sm border border-slate-100 dark:border-zinc-700 text-blue-500 hover:scale-110 transition-transform">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg>
+            </button>
+            <button (click)="deleteModifierGroup(group.id, group.name)" class="bg-white dark:bg-zinc-800 p-2 rounded-lg shadow-sm border border-slate-100 dark:border-zinc-700 text-red-500 hover:scale-110 transition-transform">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+            </button>
+          </div>
+
+          <div class="p-5 border-b border-slate-100 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-900/50">
+            <h3 class="font-black text-lg text-slate-900 dark:text-white leading-tight pr-16 mb-2">{{ group.name }}</h3>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] font-black uppercase tracking-widest border"
+                  [ngClass]="group.type === 'radio' ? 'bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:border-amber-800 dark:text-amber-400' : 'bg-purple-100 text-purple-700 border-purple-200 dark:bg-purple-900/30 dark:border-purple-800 dark:text-purple-400'">
+              @if (group.type === 'radio') {
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                Solo 1 Opción
+              } @else {
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M4 6h16M4 12h16M4 18h7" /></svg>
+                Múltiples Opciones
+              }
+            </span>
+          </div>
+
+          <div class="flex-1 p-5 max-h-[250px] overflow-y-auto no-scrollbar">
+            <ul class="space-y-3">
+              @for (opt of group.options; track opt.id) {
+                <li class="flex justify-between items-center text-sm font-medium text-slate-600 dark:text-slate-300">
+                  <span class="truncate pr-2">{{ opt.name }}</span>
+                  <span class="font-black" [ngClass]="opt.price > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400 dark:text-zinc-500'">
+                    {{ opt.price > 0 ? '+$' + opt.price : 'Gratis' }}
+                  </span>
+                </li>
+              }
+              @if (group.options.length === 0) {
+                <li class="text-xs text-slate-400 italic">No hay opciones configuradas.</li>
+              }
+            </ul>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</main>
+
+@if (showModal) {
+<div class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/40 dark:bg-black/60 backdrop-blur-md transition-opacity p-4">
+  <div class="bg-white dark:bg-zinc-900 w-full max-w-2xl rounded-[2rem] p-8 shadow-2xl animate-fade-in-up border border-slate-100 dark:border-zinc-800 flex flex-col max-h-[90vh]">
+    <div class="flex justify-between items-center mb-8">
+      <h2 class="text-2xl font-black text-slate-900 dark:text-white flex items-center gap-3">
+        <span class="bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 p-2 rounded-xl">✨</span>
+        {{ isEditing ? "Editar Producto" : "Crear Nuevo Producto" }}
+      </h2>
+      <button (click)="closeModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-white transition-colors p-2 bg-slate-50 hover:bg-slate-100 dark:bg-zinc-800 dark:hover:bg-zinc-700 rounded-full">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+      </button>
+    </div>
+
+    <div class="overflow-y-auto no-scrollbar pr-2 space-y-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="md:col-span-2">
+          <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-2">Nombre del producto <span class="text-red-500">*</span></label>
+          <input type="text" [(ngModel)]="productForm.name" placeholder="Ej. Hamburguesa Doble" class="w-full bg-slate-50 dark:bg-zinc-800/50 border border-slate-200 dark:border-zinc-700 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 dark:text-white transition-all font-medium" />
+        </div>
+        <div class="md:col-span-2">
+          <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-2">Categoría <span class="text-red-500">*</span></label>
+          <div class="relative">
+            <select [(ngModel)]="productForm.category" class="w-full bg-slate-50 dark:bg-zinc-800/50 border border-slate-200 dark:border-zinc-700 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 dark:text-white transition-all font-medium appearance-none cursor-pointer">
+              <option [ngValue]="0" disabled>Selecciona una...</option>
+              @for (cat of categories.slice(1); track cat.id) {
+              <option [ngValue]="cat.id">{{ cat.name }}</option>
+              }
+            </select>
+            <span class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+            </span>
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-2">Precio de Venta <span class="text-red-500">*</span></label>
+          <div class="relative">
+            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">$</span>
+            <input type="number" [(ngModel)]="productForm.price" placeholder="0.00" class="w-full bg-slate-50 dark:bg-zinc-800/50 border border-slate-200 dark:border-zinc-700 rounded-xl pl-8 pr-4 py-3 outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 dark:text-white transition-all font-medium" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-2">Stock Inicial <span class="text-red-500">*</span></label>
+          <div class="relative">
+            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">📦</span>
+            <input type="number" [(ngModel)]="productForm.stock" placeholder="0" class="w-full bg-slate-50 dark:bg-zinc-800/50 border border-slate-200 dark:border-zinc-700 rounded-xl pl-10 pr-4 py-3 outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 dark:text-white transition-all font-medium" />
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-2">Descripción</label>
+        <textarea rows="3" [(ngModel)]="productForm.description" placeholder="Ingredientes, preparación, notas especiales..." class="w-full bg-slate-50 dark:bg-zinc-800/50 border border-slate-200 dark:border-zinc-700 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 dark:text-white transition-all font-medium resize-none"></textarea>
+      </div>
+
+      <div class="border-t border-slate-100 dark:border-zinc-800 pt-6">
+        <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-3">Extras y Modificadores Permitidos</label>
+
+        @if (modifierGroups.length === 0) {
+          <p class="text-xs text-slate-500 italic bg-slate-50 dark:bg-zinc-800/50 p-3 rounded-lg border border-slate-200 dark:border-zinc-700">
+            No hay grupos de extras creados. Ve a la pestaña "Modificadores" para crear uno.
+          </p>
+        } @else {
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            @for (group of modifierGroups; track group.id) {
+              <label class="flex items-center gap-3 p-3 border-2 rounded-xl cursor-pointer transition-all select-none"
+                     [ngClass]="productForm.modifierGroupIds?.includes(group.id) ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-900/20' : 'border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800/50 hover:border-emerald-300'">
+
+                <input type="checkbox"
+                       [checked]="productForm.modifierGroupIds?.includes(group.id)"
+                       (change)="toggleModifierGroup(group.id)"
+                       class="w-5 h-5 text-emerald-600 rounded border-slate-300 focus:ring-emerald-500 dark:border-zinc-600 dark:bg-zinc-700 dark:focus:ring-emerald-600 transition-colors cursor-pointer">
+
+                <div class="flex flex-col">
+                  <span class="font-bold text-sm text-slate-700 dark:text-slate-300 leading-tight">{{ group.name }}</span>
+                  <span class="text-[10px] text-slate-400 dark:text-zinc-500 uppercase tracking-widest font-bold mt-0.5">
+                    {{ group.type === 'radio' ? 'Selección Única' : 'Múltiples' }}
+                  </span>
+                </div>
+              </label>
+            }
+          </div>
+        }
+      </div>
+
+    </div>
+    <div class="flex gap-4 mt-8 pt-6 border-t border-slate-100 dark:border-zinc-800">
+      <button (click)="closeModal()" class="flex-1 py-3.5 rounded-xl font-bold text-slate-600 dark:text-zinc-400 bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 transition-colors">Cancelar</button>
+      <button (click)="saveProduct()" class="flex-[2] py-3.5 rounded-xl font-bold text-white bg-emerald-600 hover:bg-emerald-500 shadow-lg shadow-emerald-500/20 transition-all hover:-translate-y-0.5">
+        {{ isEditing ? "Guardar Cambios" : "Crear Producto" }}
+      </button>
+    </div>
+  </div>
+</div>
+}
+
+@if (showRecipeModal) {
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 dark:bg-black/80 backdrop-blur-sm p-4 animate-fade-in" (click)="closeRecipeModal()">
+  <div class="bg-white dark:bg-zinc-900 w-full max-w-3xl rounded-[2rem] p-8 shadow-2xl animate-scale-in border border-slate-100 dark:border-zinc-800 flex flex-col max-h-[90vh]" (click)="$event.stopPropagation()">
+    <div class="flex justify-between items-start mb-6 border-b border-slate-100 dark:border-zinc-800 pb-4">
+      <div>
+        <h2 class="text-3xl font-black text-slate-900 dark:text-white flex items-center gap-3">🍲 Receta: {{ selectedProduct?.name }}</h2>
+        <p class="text-slate-500 font-medium mt-1">Define qué ingredientes se descuentan al vender este platillo.</p>
+      </div>
+      <button (click)="closeRecipeModal()" class="p-2 bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 rounded-full transition-colors text-slate-500">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+      </button>
+    </div>
+    <div class="flex items-end gap-4 mb-6 bg-slate-50 dark:bg-zinc-800/50 p-4 rounded-2xl border border-slate-200 dark:border-zinc-700">
+      <div class="flex-1">
+        <label class="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">Ingrediente</label>
+        <select [(ngModel)]="selectedIngredientId" class="w-full bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-4 py-3 outline-none focus:border-emerald-500">
+          <option value="" disabled selected>Selecciona un insumo...</option>
+          @for (ing of availableIngredients; track ing.id) {
+          <option [value]="ing.id">{{ ing.name }} ({{ ing.unitOfMeasure }})</option>
+          }
+        </select>
+      </div>
+      <div class="w-32">
+        <label class="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">Cantidad</label>
+        <input type="number" [(ngModel)]="quantityNeeded" min="0" step="0.01" placeholder="0.00" class="w-full bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-4 py-3 outline-none focus:border-emerald-500">
+      </div>
+      <button (click)="addIngredientToRecipe()" class="px-6 py-3 bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold rounded-xl hover:scale-105 transition-all">Agregar</button>
+    </div>
+    <div class="flex-1 overflow-y-auto pr-2 mb-6">
+      <h3 class="font-bold text-sm text-slate-400 uppercase tracking-widest mb-3">Ingredientes de la receta</h3>
+      @if (currentRecipe.length === 0) {
+      <div class="text-center py-10 bg-slate-50 dark:bg-zinc-800/30 rounded-2xl border-2 border-dashed border-slate-200 dark:border-zinc-700">
+        <p class="text-slate-500 font-bold">No hay ingredientes configurados.</p>
+        <p class="text-sm text-slate-400">Este platillo no descontará nada del inventario al venderse.</p>
+      </div>
+      } @else {
+      <div class="space-y-3">
+        @for (item of currentRecipe; track item.ingredientId; let i = $index) {
+        <div class="flex justify-between items-center bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 p-4 rounded-xl shadow-sm">
+          <div>
+            <span class="font-black text-emerald-600 dark:text-emerald-400 mr-2">{{ item.quantityNeeded }} {{ item.unitOfMeasure }}</span>
+            <span class="font-bold text-slate-800 dark:text-slate-200">de {{ item.ingredientName }}</span>
+          </div>
+          <button (click)="removeIngredientFromRecipe(i)" class="text-red-400 hover:text-red-600 bg-red-50 hover:bg-red-100 p-2 rounded-lg transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+          </button>
+        </div>
+        }
+      </div>
+      }
+    </div>
+    <div class="pt-4 border-t border-slate-100 dark:border-zinc-800">
+      <button (click)="saveRecipe()" class="w-full py-4 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xl font-black shadow-lg shadow-emerald-500/20 transition-all active:scale-95">
+        Guardar Receta Completa
+      </button>
+    </div>
+  </div>
+</div>
+}
+
+@if (showModifierModal) {
+<div class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/40 dark:bg-black/60 backdrop-blur-md transition-opacity p-4">
+  <div class="bg-white dark:bg-zinc-900 w-full max-w-2xl rounded-[2rem] p-8 shadow-2xl animate-fade-in-up border border-slate-100 dark:border-zinc-800 flex flex-col max-h-[90vh]">
+    <div class="flex justify-between items-center mb-6 border-b border-slate-100 dark:border-zinc-800 pb-4">
+      <h2 class="text-2xl font-black text-slate-900 dark:text-white flex items-center gap-3">
+        <span class="bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 p-2 rounded-xl">⚙️</span>
+        {{ isEditingModifier ? "Editar Grupo de Extras" : "Nuevo Grupo de Extras" }}
+      </h2>
+      <button (click)="closeModifierModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-white transition-colors p-2 bg-slate-50 hover:bg-slate-100 dark:bg-zinc-800 dark:hover:bg-zinc-700 rounded-full">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+      </button>
+    </div>
+
+    <div class="overflow-y-auto no-scrollbar pr-2 space-y-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 bg-slate-50 dark:bg-zinc-800/30 p-5 rounded-2xl border border-slate-100 dark:border-zinc-800">
+        <div class="md:col-span-2">
+          <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-2">Nombre del Grupo <span class="text-red-500">*</span></label>
+          <input type="text" [(ngModel)]="modifierForm.name" placeholder="Ej. Elige tu Término..." class="w-full bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-4 py-3 outline-none focus:border-blue-500 transition-all font-medium" />
+        </div>
+        <div class="md:col-span-2">
+          <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-2">Comportamiento <span class="text-red-500">*</span></label>
+          <div class="flex gap-4">
+            <label class="flex-1 cursor-pointer">
+              <input type="radio" name="type" value="radio" [(ngModel)]="modifierForm.type" class="peer sr-only" />
+              <div class="text-center p-4 border-2 rounded-xl peer-checked:border-blue-500 peer-checked:bg-blue-50 dark:peer-checked:bg-blue-900/20 text-slate-500 peer-checked:text-blue-600 dark:peer-checked:text-blue-400 font-bold transition-all">
+                <svg class="w-6 h-6 mx-auto mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                <span class="text-sm">Selección Única</span>
+              </div>
+            </label>
+            <label class="flex-1 cursor-pointer">
+              <input type="radio" name="type" value="checkbox" [(ngModel)]="modifierForm.type" class="peer sr-only" />
+              <div class="text-center p-4 border-2 rounded-xl peer-checked:border-blue-500 peer-checked:bg-blue-50 dark:peer-checked:bg-blue-900/20 text-slate-500 peer-checked:text-blue-600 dark:peer-checked:text-blue-400 font-bold transition-all">
+                <svg class="w-6 h-6 mx-auto mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7" /></svg>
+                <span class="text-sm">Selección Múltiple</span>
+              </div>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="flex justify-between items-end mb-4">
+          <label class="block text-sm font-bold text-slate-700 dark:text-slate-300">Opciones a Mostrar</label>
+          <button (click)="addModifierOption()" class="text-xs font-black uppercase tracking-widest text-blue-600 dark:text-blue-400 hover:text-blue-700 bg-blue-50 dark:bg-blue-900/30 px-3 py-1.5 rounded-lg transition-colors">
+            + Agregar Opción
+          </button>
+        </div>
+        <div class="space-y-3">
+          @for (opt of modifierForm.options; track $index; let i = $index) {
+            <div class="flex gap-3 items-center animate-scale-in">
+              <div class="flex-1">
+                <input type="text" [(ngModel)]="opt.name" placeholder="Ej. Extra Tocino" class="w-full bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-4 py-3 outline-none focus:border-blue-500 transition-all font-medium text-sm" />
+              </div>
+              <div class="w-32 relative">
+                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">$</span>
+                <input type="number" [(ngModel)]="opt.price" placeholder="0.00" class="w-full bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl pl-7 pr-3 py-3 outline-none focus:border-blue-500 transition-all font-medium text-sm" />
+              </div>
+              <button (click)="removeModifierOption(i)" class="p-3 text-red-400 hover:text-red-600 bg-red-50 dark:bg-red-900/20 hover:bg-red-100 rounded-xl transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+              </button>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+    <div class="flex gap-4 mt-6 pt-6 border-t border-slate-100 dark:border-zinc-800">
+      <button (click)="closeModifierModal()" class="flex-1 py-3.5 rounded-xl font-bold text-slate-600 dark:text-zinc-400 bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 transition-colors">Cancelar</button>
+      <button (click)="saveModifierGroup()" class="flex-[2] py-3.5 rounded-xl font-bold text-white bg-blue-600 hover:bg-blue-500 shadow-lg shadow-blue-500/20 transition-all hover:-translate-y-0.5">
+        Guardar Modificador
+      </button>
+    </div>
+  </div>
+</div>
+}

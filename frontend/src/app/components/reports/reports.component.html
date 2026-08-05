@@ -1,0 +1,113 @@
+<app-header [showSearch]="false"></app-header>
+<main class="max-w-7xl mx-auto px-8 pt-10 pb-20">
+
+    <header class="flex justify-between items-end mb-10">
+        <div>
+            <h1 class="text-3xl font-black text-slate-900 dark:text-white tracking-tight">Dashboard Financiero</h1>
+            <p class="text-slate-500 dark:text-zinc-500 font-medium mt-1">Análisis de ventas y rendimiento</p>
+        </div>
+
+        <button (click)="loadHistory()" class="flex items-center gap-2 px-5 py-2.5 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-xl text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-zinc-800 hover:border-emerald-500/30 dark:hover:border-emerald-500/30 hover:text-emerald-600 dark:hover:text-emerald-400 hover:shadow-lg hover:shadow-emerald-500/10 transition-all">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            Recargar
+        </button>
+    </header>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+
+        <div class="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-[2rem] p-8 shadow-sm hover:shadow-xl hover:shadow-emerald-500/10 hover:-translate-y-1 transition-all group">
+            <div class="w-14 h-14 bg-emerald-500/10 dark:bg-emerald-500/20 rounded-2xl flex items-center justify-center mb-6 transition-transform group-hover:scale-110">
+                <svg class="w-7 h-7 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <h3 class="text-slate-500 dark:text-zinc-400 font-bold text-sm mb-1 uppercase tracking-wider">Ventas Totales</h3>
+            <p class="text-4xl font-black text-emerald-600 dark:text-emerald-400">${{ totalSales | number:'1.2-2' }}</p>
+        </div>
+
+        <div class="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-[2rem] p-8 shadow-sm hover:shadow-xl hover:shadow-zinc-500/10 hover:-translate-y-1 transition-all group">
+            <div class="w-14 h-14 bg-slate-500/10 dark:bg-zinc-500/20 rounded-2xl flex items-center justify-center mb-6 transition-transform group-hover:scale-110">
+                <svg class="w-7 h-7 text-slate-600 dark:text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+            </div>
+            <h3 class="text-slate-500 dark:text-zinc-400 font-bold text-sm mb-1 uppercase tracking-wider">Órdenes Pagadas</h3>
+            <p class="text-4xl font-black text-slate-800 dark:text-white">{{ totalOrders | number:'1.0-0' }}</p>
+        </div>
+
+        <div class="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-[2rem] p-8 shadow-sm hover:shadow-xl hover:shadow-amber-500/10 hover:-translate-y-1 transition-all group">
+            <div class="w-14 h-14 bg-amber-500/10 dark:bg-amber-500/20 rounded-2xl flex items-center justify-center mb-6 transition-transform group-hover:scale-110">
+                <svg class="w-7 h-7 text-amber-600 dark:text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+            </div>
+            <h3 class="text-slate-500 dark:text-zinc-400 font-bold text-sm mb-1 uppercase tracking-wider">Ticket Promedio</h3>
+            <p class="text-4xl font-black text-amber-600 dark:text-amber-400">${{ averageTicket | number:'1.2-2' }}</p>
+        </div>
+
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+        <div class="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-[2rem] p-8 shadow-sm flex flex-col">
+            <div class="flex items-center gap-3 mb-8">
+                <div class="bg-emerald-500/10 dark:bg-emerald-500/20 p-2.5 rounded-xl">
+                    <svg class="w-5 h-5 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 19a2 2 0 01-2-2V7a2 2 0 012-2h4l2 2h4a2 2 0 012 2v1M5 19h14a2 2 0 002-2v-5a2 2 0 00-2-2H9a2 2 0 00-2 2v5a2 2 0 01-2 2z"/></svg>
+                </div>
+                <div>
+                    <h2 class="font-bold text-xl text-slate-900 dark:text-white leading-tight">Top 5 Productos</h2>
+                    <p class="text-xs font-bold text-slate-400 dark:text-zinc-500 uppercase tracking-widest">Más vendidos del periodo</p>
+                </div>
+            </div>
+
+            <div class="flex-1 w-full min-h-[300px] flex items-center justify-center">
+                @if (totalOrders > 0) {
+                    <canvas baseChart
+                        [data]="barChartData"
+                        [options]="barChartOptions"
+                        [type]="barChartType">
+                    </canvas>
+                } @else {
+                    <p class="text-slate-400 dark:text-zinc-600 font-medium opacity-50">No hay datos suficientes para graficar</p>
+                }
+            </div>
+        </div>
+
+        <div class="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-[2rem] p-8 shadow-sm flex flex-col">
+            <div class="flex items-center gap-3 mb-6">
+                <div>
+                    <h2 class="font-bold text-xl text-slate-900 dark:text-white leading-tight">Historial Reciente</h2>
+                    <p class="text-xs font-bold text-slate-400 dark:text-zinc-500 uppercase tracking-widest">Últimas 10 órdenes</p>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto flex-1">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b-2 border-slate-100 dark:border-zinc-800 text-xs uppercase tracking-widest text-slate-400 dark:text-zinc-500">
+                            <th class="pb-4 font-bold">#ID</th>
+                            <th class="pb-4 font-bold">Mesa</th>
+                            <th class="pb-4 font-bold text-right">Total</th>
+                            <th class="pb-4 font-bold text-right">Fecha</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-sm">
+                        @for (order of orders; track order.id) {
+                            <tr class="border-b border-slate-50 dark:border-zinc-800/50 hover:bg-slate-50 dark:hover:bg-zinc-800/30 transition-colors">
+                                <td class="py-4">
+                                    <span class="bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 font-mono text-xs px-2.5 py-1 rounded-lg font-bold border border-slate-200 dark:border-zinc-700">#{{ order.orderNumber }}</span>
+                                </td>
+                                <td class="py-4 font-bold text-slate-700 dark:text-slate-300">{{ order.tableName }}</td>
+                                <td class="py-4 text-right font-black text-emerald-600 dark:text-emerald-400">${{ order.totalAmount | number:'1.2-2' }}</td>
+                                <td class="py-4 text-right text-slate-500 dark:text-zinc-500 text-xs font-medium">{{ order.createdAt | date:'shortTime' }}</td>
+                            </tr>
+                        }
+
+                        @if (orders.length === 0) {
+                            <tr>
+                                <td colspan="4" class="py-12 text-center text-slate-400 dark:text-zinc-600 font-medium">
+                                    No hay órdenes registradas aún
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</main>

@@ -1,0 +1,19 @@
+@keyframes amber-pulse {
+    0%, 100% { border-color: #fbbf24; background-color: rgba(251, 191, 36, 0.1); }
+    50% { border-color: #78350f; background-color: rgba(120, 53, 15, 0.3); }
+}
+.animate-cuenta { animation: amber-pulse 3s infinite ease-in-out; }
+
+.mesa-hover:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 25px -5px rgba(16, 185, 129, 0.3);
+}
+
+
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px) scale(0.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.animate-fade-in-up {
+    animation: fadeInUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}

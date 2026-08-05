@@ -1,0 +1,343 @@
+<app-header title="Mapa de Mesas" subtitle="Gestión de restaurante">
+  <div class="relative">
+    <input
+      type="text"
+      placeholder="Buscar mesa..."
+      [(ngModel)]="searchTerm"
+      (input)="onSearch()"
+      class="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-xl py-2 px-11 text-sm focus:ring-2 focus:ring-emerald-500 outline-none w-64 dark:text-white transition-all shadow-sm"
+    />
+    <span
+      class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-zinc-500"
+      >🔍</span
+    >
+  </div>
+</app-header>
+
+<div
+  class="w-full bg-slate-200/50 dark:bg-zinc-900/40 border-y border-slate-200 dark:border-zinc-800/60 py-4 mb-10"
+>
+  <div
+    class="max-w-7xl mx-auto px-8 flex gap-8 items-center text-[13px] font-medium"
+  >
+    <span class="flex items-center gap-2 text-slate-600 dark:text-zinc-400">
+      <span class="w-2 h-2 rounded-full bg-slate-400 dark:bg-zinc-600"></span>
+      Total: <b class="text-slate-900 dark:text-white">{{ totalMesas }}</b>
+    </span>
+    <span class="flex items-center gap-2 text-slate-600 dark:text-zinc-400">
+      <span class="w-2 h-2 rounded-full bg-slate-300 dark:bg-zinc-500"></span>
+      Disponibles:
+      <b class="text-slate-900 dark:text-white">{{ disponibles }}</b>
+    </span>
+    <span
+      class="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 font-bold"
+    >
+      <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Ocupadas:
+      {{ ocupadas }}
+    </span>
+    <span
+      class="flex items-center gap-2 text-amber-600 dark:text-amber-400 font-bold"
+    >
+      <span class="w-2 h-2 rounded-full bg-amber-500"></span> Cuenta:
+      {{ pidiendoCuenta }}
+    </span>
+  </div>
+</div>
+
+<main
+  class="max-w-7xl mx-auto px-8 pb-20 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"
+>
+  <div
+    (click)="openNewTableModal()"
+    class="border-2 border-dashed border-emerald-400 dark:border-emerald-600/50 bg-emerald-50/50 dark:bg-emerald-950/10 rounded-[1.5rem] p-10 flex flex-col items-center justify-center transition-all cursor-pointer hover:bg-emerald-50 dark:hover:bg-emerald-900/20 hover:-translate-y-1"
+  >
+    <div
+      class="w-12 h-12 bg-emerald-100 dark:bg-emerald-900/50 rounded-full flex items-center justify-center mb-3 text-emerald-600 dark:text-emerald-400"
+    >
+      <svg
+        class="w-6 h-6"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="3"
+          d="M12 4v16m8-8H4"
+        />
+      </svg>
+    </div>
+    <span class="font-bold text-emerald-600 dark:text-emerald-400"
+      >Nueva Mesa</span
+    >
+  </div>
+
+  @for (mesa of filteredTables; track mesa.id) {
+    @switch (getTableStatus(mesa.id)) {
+      @case ("Disponible") {
+        <div
+          class="mesa-hover bg-slate-100 dark:bg-zinc-900/40 border border-slate-300 dark:border-zinc-800 rounded-[1.5rem] p-10 flex flex-col items-center transition-all cursor-pointer"
+          (click)="promptOpenTable(mesa)"
+        >
+          <span
+            class="text-5xl font-black text-slate-800 dark:text-white mb-1"
+            >{{ mesa.name }}</span
+          >
+          <span
+            class="text-slate-500 dark:text-zinc-500 text-xs font-medium mb-8 flex items-center gap-1"
+          >
+            👥 {{ mesa.currentGuests }} personas
+          </span>
+          <span
+            class="px-5 py-1.5 rounded-full bg-slate-200 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400 text-[10px] font-black uppercase tracking-widest"
+            >Disponible</span
+          >
+        </div>
+      }
+
+      @case ("Ocupada") {
+        <div
+          class="mesa-hover bg-emerald-50 dark:bg-emerald-950/20 border-2 border-emerald-300 dark:border-emerald-600/40 rounded-[1.5rem] p-10 flex flex-col items-center transition-all cursor-pointer shadow-[inset_0_0_15px_rgba(16,185,129,0.05)]"
+          (click)="openTable(mesa.id)"
+        >
+          <span
+            class="text-5xl font-black text-emerald-700 dark:text-white mb-1"
+            >{{ mesa.name }}</span
+          >
+          <span
+            class="text-slate-500 dark:text-zinc-500 text-xs font-medium mb-8 flex items-center gap-1"
+          >
+            👥 {{ mesa.currentGuests }} personas
+          </span>
+          <div
+            class="px-4 py-2 rounded-full bg-emerald-600 text-white text-[10px] font-black uppercase flex items-center gap-2 shadow-lg shadow-emerald-500/20"
+          >
+            <span class="flex items-center gap-1.5"
+              ><span
+                class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"
+              ></span>
+              Ocupada</span
+            >
+            <span class="opacity-30">|</span>
+            <span class="font-medium lowercase text-emerald-100"
+              >⏱ {{ getTimeOccupied(mesa.id) }}</span
+            >
+          </div>
+        </div>
+      }
+
+      @case ("Cuenta") {
+        <div
+          class="mesa-hover animate-cuenta bg-amber-50 border-2 border-amber-300 dark:border-amber-500 rounded-[1.5rem] p-10 flex flex-col items-center transition-all cursor-pointer"
+          (click)="openTable(mesa.id)"
+        >
+          <span
+            class="text-5xl font-black text-amber-700 dark:text-white mb-1"
+            >{{ mesa.name }}</span
+          >
+          <span
+            class="text-slate-500 dark:text-zinc-500 text-xs font-medium mb-8 flex items-center gap-1"
+          >
+            👥 {{ mesa.currentGuests }} personas
+          </span>
+          <span
+            class="px-6 py-2 rounded-full bg-amber-500 text-white text-[10px] font-black uppercase shadow-lg shadow-amber-500/20"
+            >🎫 Cuenta</span
+          >
+        </div>
+      }
+    }
+  }
+
+  @if (showNewTableModal) {
+    <div
+      class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 dark:bg-black/60 backdrop-blur-sm transition-opacity"
+    >
+      <div
+        class="bg-white dark:bg-zinc-900 w-full max-w-md rounded-[2rem] p-8 shadow-2xl transform transition-all scale-100 animate-fade-in-up"
+      >
+        <h2 class="text-2xl font-black text-slate-800 dark:text-white mb-6">
+          Configurar Nueva Mesa
+        </h2>
+
+        <div class="mb-6">
+          <label
+            class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-2"
+            >Nombre o Número de la mesa</label
+          >
+          <input
+            type="text"
+            [(ngModel)]="newTableName"
+            placeholder="Ej: 13, A1, VIP..."
+            class="w-full bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 dark:text-white transition-all text-lg font-medium"
+          />
+        </div>
+
+        <div class="mb-8">
+          <label
+            class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-2"
+            >Capacidad de personas</label
+          >
+          <div
+            class="flex items-center justify-between bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-2xl p-2"
+          >
+            <button
+              (click)="decreaseCapacity()"
+              class="w-12 h-12 flex items-center justify-center bg-white dark:bg-zinc-700 rounded-xl shadow-sm text-slate-600 dark:text-slate-300 hover:text-emerald-500 active:scale-95 transition-all"
+            >
+              <svg
+                class="w-6 h-6"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M20 12H4"
+                />
+              </svg>
+            </button>
+
+            <div class="flex flex-col items-center">
+              <span
+                class="text-3xl font-black text-slate-800 dark:text-white leading-none mb-1"
+                >{{ newTableCapacity }}</span
+              >
+              <span
+                class="text-[10px] font-bold text-slate-400 uppercase tracking-widest"
+                >Personas</span
+              >
+            </div>
+
+            <button
+              (click)="increaseCapacity()"
+              class="w-12 h-12 flex items-center justify-center bg-white dark:bg-zinc-700 rounded-xl shadow-sm text-slate-600 dark:text-slate-300 hover:text-emerald-500 active:scale-95 transition-all"
+            >
+              <svg
+                class="w-6 h-6"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 4v16m8-8H4"
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex gap-4">
+          <button
+            (click)="closeNewTableModal()"
+            class="flex-1 py-3.5 rounded-xl font-bold text-slate-600 dark:text-zinc-400 bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 transition-colors"
+          >
+            Cancelar
+          </button>
+          <button
+            (click)="createTable()"
+            [disabled]="!newTableName"
+            class="flex-1 py-3.5 rounded-xl font-bold text-white bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-emerald-500/20 transition-all hover:-translate-y-0.5"
+          >
+            Crear Mesa
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (showOpenTableModal && selectedTableToOpen) {
+    <div
+      class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 dark:bg-black/60 backdrop-blur-sm transition-opacity"
+    >
+      <div
+        class="bg-white dark:bg-zinc-900 w-full max-w-sm rounded-[2rem] p-8 shadow-2xl transform transition-all scale-100 animate-fade-in-up border border-emerald-100 dark:border-zinc-800"
+      >
+        <div class="text-center mb-6">
+          <h2
+            class="text-3xl font-black text-emerald-600 dark:text-emerald-400 mb-1"
+          >
+            {{ selectedTableToOpen.name }}
+          </h2>
+          <p class="text-slate-500 dark:text-zinc-400 font-medium text-sm">
+            ¿Cuántas personas se sentarán?
+          </p>
+        </div>
+
+        <div
+          class="flex items-center justify-between bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-2xl p-2 mb-8"
+        >
+          <button
+            (click)="decreaseGuestCount()"
+            class="w-14 h-14 flex items-center justify-center bg-white dark:bg-zinc-700 rounded-xl shadow-sm text-slate-600 dark:text-slate-300 hover:text-emerald-500 active:scale-95 transition-all"
+          >
+            <svg
+              class="w-7 h-7"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M20 12H4"
+              />
+            </svg>
+          </button>
+
+          <div class="flex flex-col items-center">
+            <span
+              class="text-4xl font-black text-slate-800 dark:text-white leading-none mb-1"
+              >{{ openTableGuestCount }}</span
+            >
+            <span
+              class="text-[10px] font-bold text-slate-400 uppercase tracking-widest"
+              >Clientes</span
+            >
+          </div>
+
+          <button
+            (click)="increaseGuestCount()"
+            class="w-14 h-14 flex items-center justify-center bg-white dark:bg-zinc-700 rounded-xl shadow-sm text-slate-600 dark:text-slate-300 hover:text-emerald-500 active:scale-95 transition-all"
+          >
+            <svg
+              class="w-7 h-7"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 4v16m8-8H4"
+              />
+            </svg>
+          </button>
+        </div>
+
+        <div class="flex gap-3">
+          <button
+            (click)="closeOpenTableModal()"
+            class="flex-1 py-3.5 rounded-xl font-bold text-slate-600 dark:text-zinc-400 bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 transition-colors"
+          >
+            Cancelar
+          </button>
+          <button
+            (click)="confirmOpenTable()"
+            class="flex-[2] py-3.5 rounded-xl font-bold text-white bg-emerald-600 hover:bg-emerald-500 shadow-lg shadow-emerald-500/20 transition-all hover:-translate-y-0.5"
+          >
+            Abrir Mesa
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</main>
