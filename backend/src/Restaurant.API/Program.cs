@@ -27,20 +27,20 @@ builder.Services.AddSignalR();
 //     options.UseSqlServer(builder.Configuration.GetConnectionString("TecnologiaNaranjaConnection"));
 // });
 
-//builder.Services.AddDbContext<RestaurantDbContext>(options =>
-// {
-//     options.UseSqlServer(builder.Configuration.GetConnectionString("LinuxConnection"));
-// });
+builder.Services.AddDbContext<RestaurantDbContext>(options =>
+{
+    options.UseSqlServer(builder.Configuration.GetConnectionString("LinuxConnection"));
+});
 
 //builder.Services.AddDbContext<RestaurantDbContext>(options =>
 // {
 //     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
 // });
 
-builder.Services.AddDbContext<RestaurantDbContext>(options =>
-{
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
-});
+// builder.Services.AddDbContext<RestaurantDbContext>(options =>
+// {
+//     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
+// });
 
 
 builder.Services.AddAutoMapper(cfg => { }, typeof(MappingProfile));
@@ -49,8 +49,8 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
 builder.Services.AddScoped<IOrderRepository, OrderRepository>();
 builder.Services.AddScoped<ITableRepository, TableRepository>();
-builder.Services.AddScoped<IFileStorageService,LocalFileStorageService>();
-builder.Services.AddScoped<IAuthService,AuthService>();
+builder.Services.AddScoped<IFileStorageService, LocalFileStorageService>();
+builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<ICashRegisterRepository, CashRegisterRepository>();
 builder.Services.AddScoped<IIngredientRepository, IngredientRepository>();
@@ -80,7 +80,7 @@ builder.Services.AddAuthentication(options =>
 });
 
 
-builder.Services.AddCors(options=>
+builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAngular", policy =>
     {
